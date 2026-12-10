@@ -240,7 +240,7 @@ function renderUserPage() {
   const totalOut = approved.filter((tx) => tx.type === "withdraw" || tx.type === "send").reduce((sum, tx) => sum + tx.amount, 0);
   return `
     <section class="balance-card">
-      <p class="label">আপনার ডেমো ব্যালেন্স</p>
+      <p class="label">TOTAL WITHDRAWABLE BALANCE · DEMO</p>
       <strong>${money(user.balance)}</strong>
       <p class="demo-credit">এই ব্যালেন্স সম্পূর্ণ কাল্পনিক; বাস্তব অর্থ নয়।</p>
     </section>
