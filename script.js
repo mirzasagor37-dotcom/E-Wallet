@@ -33,7 +33,7 @@ const currentUser = () => userById(currentUserId);
 const isAdmin = () => currentUser()?.role === "admin";
 
 function showFatalError(message) {
-  root.innerHTML = `<section class="auth-shell"><div class="auth-card"><h1>ডেমো চালু করা যায়নি</h1><p class="auth-intro">${escapeHtml(message)}</p></div></section>`;
+  root.innerHTML = `<section class="auth-shell"><div class="auth-card"><h1>৳ ওয়ালেট চালু করা যায়নি</h1><p class="auth-intro">${escapeHtml(message)}</p></div></section>`;
 }
 
 function initialize() {
@@ -93,7 +93,7 @@ function renderLogin() {
       <div class="auth-card">
         <header class="brand">
           <div class="brand-mark">৳</div>
-          <div><p class="eyebrow">ডেমো ওয়ালেট</p><h1>E-Wallet</h1></div>
+          <div><p class="eyebrow">৳ ওয়ালেট</p><h1>E-Wallet</h1></div>
         </header>
         <p class="auth-intro">ডেমো অ্যাকাউন্টে প্রবেশ করে ব্যালেন্স, Send Money, লেনদেন এবং অ্যাডমিন অনুমোদনের ফিচার দেখুন।</p>
         <form id="login-form" class="form-stack">
@@ -150,7 +150,7 @@ function renderApplication() {
     <header class="app-header">
       <div class="brand">
         <div class="brand-mark">৳</div>
-        <div><p class="eyebrow">ডেমো ওয়ালেট</p><h1>E-Wallet</h1></div>
+        <div><p class="eyebrow">৳ ওয়ালেট</p><h1>E-Wallet</h1></div>
       </div>
       <div class="header-actions">
         <span class="user-chip">${escapeHtml(user.name)} · ${isAdmin() ? "অ্যাডমিন" : "ব্যবহারকারী"}</span>
