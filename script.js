@@ -149,8 +149,8 @@ function renderApplication() {
   root.innerHTML = `
     <header class="app-header">
       <div class="brand">
-        <div class="brand-mark">৳</div>
-        <div><p class="eyebrow">WALLET</p><h1>E-WALLET</h1></div>
+        <button type="button" class="menu-button" aria-label="Menu">☰</button>
+        <div><h1>E-WALLET</h1></div>
       </div>
       <div class="header-actions">
         <button type="button" class="language-button">বাং <span>EN</span></button>
@@ -206,7 +206,7 @@ function formatDate(timestamp) {
 
 function transactionRows(transactions, adminView = false) {
   if (!transactions.length) {
-    return `<tr><td class="empty-state" colspan="${adminView ? 6 : 5}">এখনো কোনো লেনদেন নেই।</td></tr>`;
+    return `<tr><td class="empty-state" colspan="${adminView ? 6 : 5}">📄 কোনো ট্রানজেকশন রেকর্ড পাওয়া যায়নি।</td></tr>`;
   }
   return transactions.map((tx) => {
     const user = userById(tx.userId);
@@ -250,7 +250,7 @@ function renderUserPage() {
   return `
     <section class="balance-card">
       <p class="label">TOTAL WITHDRAWABLE BALANCE</p>
-      <strong>${money(user.balance)}</strong>
+      <div class="balance-line"><strong>${money(user.balance)}</strong><button type="button" class="balance-plus" data-page="send" aria-label="Add or send money">+</button></div>
     </section>
     <section class="panel">
       <div class="wallet-actions">
@@ -261,7 +261,7 @@ function renderUserPage() {
         <button class="wallet-action" type="button" data-page="1x"><span class="action-symbol">1X</span><strong>1X</strong></button>
         <button class="wallet-action" type="button" data-page="ck444"><span class="action-symbol">CK444</span><strong>CK444</strong></button>
         <button class="wallet-action" type="button" data-page="refer"><span class="action-symbol">🔗</span><strong>Refer</strong></button>
-        <button class="wallet-action" type="button" data-page="history"><span class="action-symbol">📩</span><strong>Your Request</strong></button>
+        <button class="wallet-action" type="button" data-page="history"><span class="action-symbol">📩 223</span><strong>Your Request</strong></button>
       </div>
     </section>
     <div class="wallet-stats">
