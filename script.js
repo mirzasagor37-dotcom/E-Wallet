@@ -242,7 +242,7 @@ function renderUserPage() {
   if (currentPage === "vip") {
     return `
       <section class="vip-card">
-        <div class="vip-heading"><span>★</span><h2>VIP Status</h2></div>
+        <div class="vip-heading"><h2>VIP Status</h2></div>
         <p>Current Tier: <strong>SILVER</strong> <span>•</span> Min Withdraw: <strong>৳ 200</strong></p>
         <div class="vip-membership">
           <div>
