@@ -715,6 +715,53 @@ td {
   font-size: 13px;
 }
 
+.history-page {
+  display: grid;
+  gap: 16px;
+  border: 1px solid rgba(23, 35, 61, 0.07);
+  border-radius: 20px;
+  padding: 22px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 40px rgba(41, 63, 104, 0.07);
+}
+
+.history-page h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.back-dashboard {
+  width: fit-content;
+  border: 0;
+  background: transparent;
+  color: #246bfd;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.history-empty {
+  min-height: 260px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  color: #7a8499;
+  text-align: center;
+}
+
+.history-empty p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.wallet-bottom-item {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 100%;
+  color: #246bfd;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -167,8 +167,10 @@ function renderApplication() {
     </div>
     ${isAdmin() ? "" : `
       <nav class="bottom-nav" aria-label="মোবাইল মেনু">
-        <button type="button" class="bottom-nav-item ${currentPage === "overview" ? "active" : ""}" data-page="overview"><span>⌂</span><small>Home</small></button>
-        <button type="button" class="bottom-nav-item vip-nav-item ${currentPage === "vip" ? "active" : ""}" data-page="vip" aria-label="VIP"><span>VIP</span></button>
+        ${currentPage === "history"
+          ? `<button type="button" class="bottom-nav-item active wallet-bottom-item" data-page="overview"><span>⊞</span><small>Wallet</small></button>`
+          : `<button type="button" class="bottom-nav-item ${currentPage === "overview" ? "active" : ""}" data-page="overview"><span>⌂</span><small>Home</small></button>
+             <button type="button" class="bottom-nav-item vip-nav-item ${currentPage === "vip" ? "active" : ""}" data-page="vip" aria-label="VIP"><span>VIP</span></button>`}
       </nav>
     `}
     ${notice ? `<div class="toast ${notice.error ? "error" : ""}" role="status">${escapeHtml(notice.message)}</div>` : ""}
@@ -255,7 +257,15 @@ function renderUserPage() {
     `;
   }
   if (currentPage === "history") {
-    return `<section class="panel"><div class="section-heading"><h2>লেনদেনের ইতিহাস</h2><p>${transactions.length}টি রেকর্ড</p></div>${transactionTable(transactions)}</section>`;
+    return `
+      <section class="history-page">
+        <button type="button" class="back-dashboard" data-page="overview">← Dashboard</button>
+        <h2>👛 Wallet Transactions</h2>
+        ${transactions.length
+          ? transactionTable(transactions)
+          : `<div class="history-empty">📄<p>কোনো ট্রানজেকশন রেকর্ড পাওয়া যায়নি।</p></div>`}
+      </section>
+    `;
   }
   const approved = transactions.filter((tx) => tx.status === "approved");
   const totalIn = approved.filter((tx) => tx.type === "deposit" || tx.type === "receive").reduce((sum, tx) => sum + tx.amount, 0);
