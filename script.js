@@ -168,6 +168,7 @@ function renderApplication() {
     ${isAdmin() ? "" : `
       <nav class="bottom-nav" aria-label="মোবাইল মেনু">
         <button type="button" class="bottom-nav-item ${currentPage === "overview" ? "active" : ""}" data-page="overview"><span>⌂</span><small>Home</small></button>
+        <button type="button" class="bottom-nav-item vip-nav-item ${currentPage === "vip" ? "active" : ""}" data-page="vip" aria-label="VIP"><span>☆</span></button>
       </nav>
     `}
     ${notice ? `<div class="toast ${notice.error ? "error" : ""}" role="status">${escapeHtml(notice.message)}</div>` : ""}
@@ -238,6 +239,21 @@ function renderUserPage() {
   if (currentPage === "send") return renderTransferForm();
   if (currentPage === "deposit") return renderMoneyRequestForm("deposit");
   if (currentPage === "withdraw") return renderMoneyRequestForm("withdraw");
+  if (currentPage === "vip") {
+    return `
+      <section class="vip-card">
+        <div class="vip-heading"><span>★</span><h2>VIP Status</h2></div>
+        <p>Current Tier: <strong>SILVER</strong> <span>•</span> Min Withdraw: <strong>৳ 200</strong></p>
+        <div class="vip-membership">
+          <div>
+            <strong>Silver Member</strong>
+            <span>Standard Wallet Access</span>
+          </div>
+          <span class="vip-status">ACTIVE</span>
+        </div>
+      </section>
+    `;
+  }
   if (currentPage === "history") {
     return `<section class="panel"><div class="section-heading"><h2>লেনদেনের ইতিহাস</h2><p>${transactions.length}টি রেকর্ড</p></div>${transactionTable(transactions)}</section>`;
   }
@@ -534,7 +550,7 @@ root.addEventListener("click", (event) => {
       ? button.dataset.page
       : "overview";
     if (button.dataset.page === "wallet") currentPage = "overview";
-    if (["vip", "profile", "gateway", "user", "1x", "ck444", "refer"].includes(button.dataset.page)) currentPage = "overview";
+    if (["profile", "gateway", "user", "1x", "ck444", "refer"].includes(button.dataset.page)) currentPage = "overview";
     notice = null;
     render();
     return;

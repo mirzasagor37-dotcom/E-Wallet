@@ -517,7 +517,7 @@ h1 {
   z-index: 20;
   min-height: 68px;
   display: none;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr 1fr;
   border-top: 1px solid #e8edf5;
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 -8px 30px rgba(41, 63, 104, 0.08);
@@ -545,6 +545,83 @@ h1 {
 
 .bottom-nav-item.active {
   color: #246bfd;
+}
+
+.vip-card {
+  border: 1px solid #edf1f6;
+  border-radius: 18px;
+  padding: 22px;
+  background: #fff;
+  color: #263750;
+}
+
+.vip-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.vip-heading span {
+  color: #e0a800;
+  font-size: 22px;
+}
+
+.vip-heading h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.vip-card > p {
+  margin: 0 0 16px;
+  color: #7a8499;
+  font-size: 13px;
+}
+
+.vip-card > p strong {
+  color: #263750;
+}
+
+.vip-membership {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #edf1f6;
+  border-radius: 14px;
+  padding: 16px;
+  background: #f8fafc;
+}
+
+.vip-membership div {
+  display: grid;
+  gap: 5px;
+}
+
+.vip-membership div span {
+  color: #7a8499;
+  font-size: 12px;
+}
+
+.vip-status {
+  border-radius: 999px;
+  padding: 7px 10px;
+  background: #e8f7ef;
+  color: #16784a;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.vip-nav-item {
+  justify-self: end;
+  align-self: stretch;
+  width: 68px;
+  border-left: 1px solid #edf1f6;
+  color: #263750;
+}
+
+.vip-nav-item span {
+  font-size: 24px;
 }
 
 .section-heading {
