@@ -168,7 +168,7 @@ function renderApplication() {
     ${isAdmin() ? "" : `
       <nav class="bottom-nav" aria-label="মোবাইল মেনু">
         <button type="button" class="bottom-nav-item ${currentPage === "overview" ? "active" : ""}" data-page="overview"><span>⌂</span><small>Home</small></button>
-        <button type="button" class="bottom-nav-item vip-nav-item ${currentPage === "vip" ? "active" : ""}" data-page="vip" aria-label="VIP"><span>☆</span></button>
+        <button type="button" class="bottom-nav-item vip-nav-item ${currentPage === "vip" ? "active" : ""}" data-page="vip" aria-label="VIP"><span>VIP</span></button>
       </nav>
     `}
     ${notice ? `<div class="toast ${notice.error ? "error" : ""}" role="status">${escapeHtml(notice.message)}</div>` : ""}
