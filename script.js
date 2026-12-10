@@ -167,10 +167,10 @@ function renderApplication() {
     </div>
     ${isAdmin() ? "" : `
       <nav class="bottom-nav" aria-label="মোবাইল মেনু">
-        <button type="button" class="bottom-nav-item" data-page="overview"><span>⌂</span><small>Home</small></button>
-        <button type="button" class="bottom-nav-item" data-page="vip"><span>☆</span><small>VIP</small></button>
-        <button type="button" class="bottom-nav-item active" data-page="overview"><span>⊞</span><small>Wallet</small></button>
-        <button type="button" class="bottom-nav-item" data-page="profile"><span>👤</span><small>Profile</small></button>
+        <button type="button" class="bottom-nav-item ${currentPage === "overview" ? "active" : ""}" data-page="overview"><span>⌂</span><small>Home</small></button>
+        <button type="button" class="bottom-nav-item ${currentPage === "vip" ? "active" : ""}" data-page="vip"><span>☆</span><small>VIP</small></button>
+        <button type="button" class="bottom-nav-item ${currentPage === "wallet" ? "active" : ""}" data-page="wallet"><span>⊞</span><small>Wallet</small></button>
+        <button type="button" class="bottom-nav-item ${currentPage === "profile" ? "active" : ""}" data-page="profile"><span>👤</span><small>Profile</small></button>
       </nav>
     `}
     ${notice ? `<div class="toast ${notice.error ? "error" : ""}" role="status">${escapeHtml(notice.message)}</div>` : ""}
@@ -533,7 +533,11 @@ root.addEventListener("click", (event) => {
     return;
   }
   if (button.dataset.page) {
-    currentPage = navItems().some(([page]) => page === button.dataset.page) ? button.dataset.page : "overview";
+    currentPage = ["overview", "wallet", "vip", "profile", "send", "deposit", "withdraw", "history", "gateway", "user", "1x", "ck444", "refer"].includes(button.dataset.page)
+      ? button.dataset.page
+      : "overview";
+    if (button.dataset.page === "wallet") currentPage = "overview";
+    if (["vip", "profile", "gateway", "user", "1x", "ck444", "refer"].includes(button.dataset.page)) currentPage = "overview";
     notice = null;
     render();
     return;
