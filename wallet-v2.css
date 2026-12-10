@@ -517,7 +517,7 @@ h1 {
   z-index: 20;
   min-height: 68px;
   display: none;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   border-top: 1px solid #e8edf5;
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 -8px 30px rgba(41, 63, 104, 0.08);
@@ -760,6 +760,23 @@ td {
   justify-self: center;
   width: 100%;
   color: #246bfd;
+}
+
+.account-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  border: 1px solid #edf1f6;
+  border-radius: 14px;
+  padding: 16px;
+  background: #f8fafc;
+}
+
+.account-card p {
+  margin: 5px 0 0;
+  color: #7a8499;
+  font-size: 13px;
 }
 
 .form-grid {

@@ -165,10 +165,12 @@ function renderApplication() {
         ${pageContent}
       </section>
     </div>
-    ${isAdmin() || currentPage === "history" ? "" : `
+    ${isAdmin() ? "" : `
       <nav class="bottom-nav" aria-label="মোবাইল মেনু">
         <button type="button" class="bottom-nav-item ${currentPage === "overview" ? "active" : ""}" data-page="overview"><span>⌂</span><small>Home</small></button>
         <button type="button" class="bottom-nav-item vip-nav-item ${currentPage === "vip" ? "active" : ""}" data-page="vip" aria-label="VIP"><span>VIP</span></button>
+        <button type="button" class="bottom-nav-item ${currentPage === "wallet" ? "active" : ""}" data-page="wallet"><span>⊞</span><small>Wallet</small></button>
+        <button type="button" class="bottom-nav-item ${currentPage === "account" ? "active" : ""}" data-page="account"><span>👤</span><small>Account</small></button>
       </nav>
     `}
     ${notice ? `<div class="toast ${notice.error ? "error" : ""}" role="status">${escapeHtml(notice.message)}</div>` : ""}
@@ -236,6 +238,18 @@ function transactionTable(transactions, adminView = false) {
 function renderUserPage() {
   const user = currentUser();
   const transactions = userTransactions(user.id);
+  if (currentPage === "account") {
+    return `
+      <section class="panel">
+        <div class="section-heading"><h2>Account</h2><p>Wallet profile</p></div>
+        <div class="account-card">
+          <div class="brand-mark">W</div>
+          <div><strong>${escapeHtml(user.name)}</strong><p>${escapeHtml(user.phone)}</p></div>
+        </div>
+        <button type="button" class="danger-button" data-logout>লগআউট</button>
+      </section>
+    `;
+  }
   if (currentPage === "send") return renderTransferForm();
   if (currentPage === "deposit") return renderMoneyRequestForm("deposit");
   if (currentPage === "withdraw") return renderMoneyRequestForm("withdraw");
@@ -554,10 +568,11 @@ root.addEventListener("click", (event) => {
     return;
   }
   if (button.dataset.page) {
-    currentPage = ["overview", "wallet", "vip", "profile", "send", "deposit", "withdraw", "history", "gateway", "user", "1x", "ck444", "refer"].includes(button.dataset.page)
+    currentPage = ["overview", "wallet", "vip", "account", "profile", "send", "deposit", "withdraw", "history", "gateway", "user", "1x", "ck444", "refer"].includes(button.dataset.page)
       ? button.dataset.page
       : "overview";
-    if (button.dataset.page === "wallet") currentPage = "overview";
+    if (button.dataset.page === "wallet") currentPage = "wallet";
+    if (button.dataset.page === "account") currentPage = "account";
     if (["profile", "gateway", "user", "1x", "ck444", "refer"].includes(button.dataset.page)) currentPage = "overview";
     notice = null;
     render();
