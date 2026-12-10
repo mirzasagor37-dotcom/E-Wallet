@@ -224,6 +224,38 @@ h1 {
   margin-bottom: 24px;
 }
 
+.language-button,
+.settings-button,
+.user-w-button {
+  min-height: 38px;
+  border: 1px solid #e3e8f1;
+  border-radius: 10px;
+  background: #fff;
+  color: #273750;
+  font-weight: 850;
+}
+
+.language-button {
+  padding: 8px 10px;
+}
+
+.language-button span {
+  margin-left: 5px;
+  color: #246bfd;
+}
+
+.settings-button,
+.user-w-button {
+  width: 38px;
+  padding: 0;
+}
+
+.user-w-button {
+  border-radius: 50%;
+  background: #246bfd;
+  color: #fff;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -384,6 +416,108 @@ h1 {
   background: #f8faff;
 }
 
+.wallet-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wallet-action {
+  min-height: 92px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  border: 1px solid #edf1f6;
+  border-radius: 16px;
+  background: #fff;
+  color: #263750;
+  text-align: center;
+}
+
+.wallet-action:hover {
+  border-color: #b9cffb;
+  background: #f8faff;
+}
+
+.wallet-action .action-symbol {
+  min-height: 34px;
+  display: grid;
+  place-items: center;
+  color: #246bfd;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.wallet-action strong {
+  font-size: 12px;
+}
+
+.wallet-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wallet-stats div {
+  min-height: 78px;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  border: 1px solid #edf1f6;
+  border-radius: 14px;
+  padding: 12px;
+  background: #fff;
+  text-align: center;
+}
+
+.wallet-stats span {
+  color: #7a8499;
+  font-size: 11px;
+}
+
+.wallet-stats strong {
+  font-size: 14px;
+}
+
+.bottom-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  min-height: 68px;
+  display: none;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid #e8edf5;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 -8px 30px rgba(41, 63, 104, 0.08);
+}
+
+.bottom-nav-item {
+  border: 0;
+  background: transparent;
+  color: #8792a6;
+  text-align: center;
+}
+
+.bottom-nav-item span {
+  display: block;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.bottom-nav-item small {
+  display: block;
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.bottom-nav-item.active {
+  color: #246bfd;
+}
+
 .section-heading {
   display: flex;
   align-items: center;
@@ -538,7 +672,7 @@ td {
 
 @media (max-width: 760px) {
   .shell {
-    padding: 22px 14px;
+    padding: 18px 12px 88px;
   }
 
   .layout {
@@ -547,6 +681,42 @@ td {
   }
 
   .sidebar {
+    display: none;
+  }
+
+  .bottom-nav {
+    display: grid;
+  }
+
+  .app-header {
+    margin-bottom: 14px;
+  }
+
+  .app-header .brand .eyebrow,
+  .app-header .brand h1 {
+    display: none;
+  }
+
+  .balance-card {
+    border-radius: 16px;
+    padding: 20px;
+  }
+
+  .wallet-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .wallet-action {
+    min-height: 78px;
+    border-radius: 12px;
+  }
+
+  .wallet-action strong {
+    font-size: 10px;
+  }
+
+  .wallet-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
