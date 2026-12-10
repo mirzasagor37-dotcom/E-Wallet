@@ -165,12 +165,10 @@ function renderApplication() {
         ${pageContent}
       </section>
     </div>
-    ${isAdmin() ? "" : `
+    ${isAdmin() || currentPage === "history" ? "" : `
       <nav class="bottom-nav" aria-label="মোবাইল মেনু">
-        ${currentPage === "history"
-          ? `<button type="button" class="bottom-nav-item active wallet-bottom-item" data-page="overview"><span>⊞</span><small>Wallet</small></button>`
-          : `<button type="button" class="bottom-nav-item ${currentPage === "overview" ? "active" : ""}" data-page="overview"><span>⌂</span><small>Home</small></button>
-             <button type="button" class="bottom-nav-item vip-nav-item ${currentPage === "vip" ? "active" : ""}" data-page="vip" aria-label="VIP"><span>VIP</span></button>`}
+        <button type="button" class="bottom-nav-item ${currentPage === "overview" ? "active" : ""}" data-page="overview"><span>⌂</span><small>Home</small></button>
+        <button type="button" class="bottom-nav-item vip-nav-item ${currentPage === "vip" ? "active" : ""}" data-page="vip" aria-label="VIP"><span>VIP</span></button>
       </nav>
     `}
     ${notice ? `<div class="toast ${notice.error ? "error" : ""}" role="status">${escapeHtml(notice.message)}</div>` : ""}
