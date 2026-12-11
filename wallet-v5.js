@@ -217,7 +217,7 @@ function transactionRows(transactions, adminView = false) {
     const person = adminView ? `<td>${escapeHtml(user?.name || "অজানা")}<br><small>${escapeHtml(user?.phone || "")}</small></td>` : "";
     const note = tx.type === "send" || tx.type === "receive"
       ? `<td>${escapeHtml(tx.counterparty || "-")}</td>`
-        : `<td>${escapeHtml([tx.method, tx.note].filter(Boolean).join(" · ") || "-")}</td>`;
+        : `<td>${escapeHtml([tx.method, tx.senderNumber, tx.accountNumber, tx.note].filter(Boolean).join(" · ") || "-")}</td>`;
     return `<tr>
       ${person}
       <td>${transactionLabel(tx)}</td>
@@ -281,7 +281,7 @@ function renderUserPage() {
   }
   if (currentPage === "send") return renderTransferForm();
   if (currentPage === "deposit") return renderDepositPage();
-  if (currentPage === "withdraw") return renderMoneyRequestForm("withdraw");
+  if (currentPage === "withdraw") return renderWithdrawPage();
   if (currentPage === "vip") {
     return `
       <section class="vip-card">
@@ -464,6 +464,45 @@ function renderMoneyRequestForm(type) {
   `;
 }
 
+function renderWithdrawPage() {
+  const balance = availableBalance(currentUserId);
+  const maxAmount = Math.min(100000, Math.floor(balance));
+  return `
+    <section class="panel withdraw-page">
+      <h2 class="page-title">📤 Withdraw Money</h2>
+      <div class="withdraw-balance">
+        <span>Total Withdrawble:</span>
+        <strong>${money(balance)}</strong>
+      </div>
+      <p class="withdraw-warning">⚠️ সর্বনিম্ন উত্তোলনের পরিমাণ 500 টাকা (সর্বোচ্চ 100,000 টাকা)</p>
+      <form class="form-stack" data-action="withdraw">
+        <div class="field">
+          <label for="withdraw-method">Withdrawal Method</label>
+          <select id="withdraw-method" name="method" required>
+            <option value="bKash">bKash</option>
+            <option value="NAGAD">Nagad</option>
+            <option value="Rocket">Rocket</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="withdraw-account">Account Number / Pay ID</label>
+          <input id="withdraw-account" name="accountNumber" required maxlength="40" autocomplete="off" placeholder="Enter account number or Pay ID" />
+        </div>
+        <div class="field">
+          <label for="withdraw-amount">Amount (৳)</label>
+          <input id="withdraw-amount" name="amount" type="number" min="500" max="${maxAmount}" step="1" required placeholder="Enter amount (Min 500)" />
+        </div>
+        <div class="field">
+          <label for="withdraw-password">Login Password</label>
+          <input id="withdraw-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your login password" />
+        </div>
+        <p class="withdraw-disclaimer">উত্তোলনের অনুরোধ Pending থাকবে। এটি একটি ডেমো ইন্টারফেস; বাস্তবে কোনো টাকা পাঠানো হয় না।</p>
+        <button type="submit" class="primary-button">Withdraw Now</button>
+      </form>
+    </section>
+  `;
+}
+
 function availableBalance(userId) {
   const user = userById(userId);
   const reserved = db.transactions
@@ -505,7 +544,7 @@ function renderRequestsTable(requests) {
       return `<tr>
         <td>${escapeHtml(user?.name || "অজানা")}<br><small>${escapeHtml(user?.phone || "")}</small></td>
         <td>${transactionLabel(tx)}</td><td>${money(tx.amount)}</td>
-        <td>${escapeHtml([tx.method, tx.senderNumber, tx.note].filter(Boolean).join(" · ") || "-")}</td><td>${formatDate(tx.createdAt)}</td>
+        <td>${escapeHtml([tx.method, tx.senderNumber, tx.accountNumber, tx.note].filter(Boolean).join(" · ") || "-")}</td><td>${formatDate(tx.createdAt)}</td>
         <td><div class="request-actions">
           <button type="button" class="secondary-button" data-review="${escapeHtml(tx.id)}" data-decision="approved">অনুমোদন</button>
           <button type="button" class="danger-button" data-review="${escapeHtml(tx.id)}" data-decision="rejected">বাতিল</button>
@@ -606,6 +645,33 @@ function handleAction(form) {
   const userId = currentUserId;
   const user = userById(userId);
 
+  if (action === "withdraw") {
+    const method = String(data.get("method") || "");
+    const accountNumber = String(data.get("accountNumber") || "").trim();
+    const password = String(data.get("password") || "");
+    const balance = availableBalance(userId);
+    if (!["bKash", "NAGAD", "Rocket"].includes(method)) {
+      notify("একটি বৈধ Withdrawal Method নির্বাচন করুন।", true);
+      return;
+    }
+    if (amount < 500 || amount > 100000) {
+      notify("উত্তোলনের পরিমাণ ৳৫০০ থেকে ৳১,০০,০০০-এর মধ্যে হতে হবে।", true);
+      return;
+    }
+    if (amount > balance) {
+      notify("আপনার withdrawable balance যথেষ্ট নয়।", true);
+      return;
+    }
+    if (!accountNumber || accountNumber.length > 40) {
+      notify("সঠিক Account Number বা Pay ID লিখুন।", true);
+      return;
+    }
+    if (!password || password !== user.pin) {
+      notify("Login Password সঠিক নয়।", true);
+      return;
+    }
+  }
+
   if (action === "deposit") {
     const senderNumber = String(data.get("senderNumber") || "").trim();
     const transaction = String(data.get("transaction") || "").trim();
@@ -656,7 +722,9 @@ function handleAction(form) {
 
   const note = action === "deposit"
     ? String(data.get("transaction") || "").trim().slice(0, 80)
-    : String(data.get("note") || "").trim().slice(0, 80);
+    : action === "withdraw"
+      ? ""
+      : String(data.get("note") || "").trim().slice(0, 80);
   const saved = commit((next) => {
     next.transactions.push({
       id: createId(),
@@ -664,8 +732,9 @@ function handleAction(form) {
       type: action,
       amount,
       note,
-      method: action === "deposit" ? String(data.get("method") || "") : undefined,
       senderNumber: action === "deposit" ? String(data.get("senderNumber") || "").trim() : undefined,
+      accountNumber: action === "withdraw" ? String(data.get("accountNumber") || "").trim() : undefined,
+      method: action === "withdraw" ? String(data.get("method") || "") : (action === "deposit" ? String(data.get("method") || "") : undefined),
       status: "pending",
       createdAt: Date.now(),
     });

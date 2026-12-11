@@ -831,6 +831,56 @@ td {
   max-width: 680px;
 }
 
+.withdraw-page {
+  display: grid;
+  gap: 16px;
+}
+
+.withdraw-page .page-title {
+  margin: 0;
+}
+
+.withdraw-balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 14px;
+  padding: 16px;
+  background: #eef4ff;
+  color: #33425f;
+}
+
+.withdraw-balance span {
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.withdraw-balance strong {
+  color: #2058c5;
+  font-size: 21px;
+}
+
+.withdraw-warning {
+  margin: 0;
+  border-radius: 12px;
+  padding: 12px;
+  background: #fff4d8;
+  color: #805c0c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.withdraw-disclaimer {
+  margin: 0;
+  border-radius: 12px;
+  padding: 11px 12px;
+  background: #fff2e8;
+  color: #8d4a20;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .deposit-page {
   display: grid;
   gap: 18px;
