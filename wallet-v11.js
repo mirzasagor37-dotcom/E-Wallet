@@ -23,6 +23,7 @@ let currentPage = "overview";
 let depositStep = 1;
 let selectedDepositMethod = "bKash";
 let selectedDepositAmount = 1200;
+const REFERRAL_CODE_KEY = "ewallet-demo-referral-code-v1";
 let notice = null;
 let noticeTimer;
 
@@ -263,6 +264,7 @@ function transactionTable(transactions, adminView = false) {
 function renderUserPage() {
   const user = currentUser();
   const transactions = userTransactions(user.id);
+  if (currentPage === "refer") return renderReferralPage();
   if (currentPage === "account") {
     return `
       <section class="panel">
@@ -384,6 +386,31 @@ function renderTransferForm() {
         </div>
         <div class="form-actions"><button class="primary-button" type="submit">পাঠান</button></div>
       </form>
+    </section>
+  `;
+}
+
+function renderReferralPage() {
+  const referralCode = localStorage.getItem(REFERRAL_CODE_KEY) || "Ww";
+  const referralLink = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(referralCode)}`;
+  const referredCount = 0;
+  return `
+    <section class="panel referral-page">
+      <button type="button" class="back-dashboard" data-page="overview">← ড্যাশবোর্ড</button>
+      <div class="referral-heading">
+        <span>🔗</span>
+        <h2>রেফার ও আমন্ত্রণ</h2>
+      </div>
+      <p class="referral-text">আপনি প্রতি একজন ব্যক্তিকে আমন্ত্রণ জানান এবং আট পার্সেন্ট কমিশন উপভোগ করুন। আপনার রেফার লিংক দিয়ে যুক্ত হওয়া সদস্যের কার্যক্রমের ওপর আট পার্সেন্ট কমিশন পাবেন এবং ইওয়ালেটের সমস্ত সুবিধা ও সার্ভিস উপভোগ করুন।</p>
+      <div class="referral-count">
+        <span>মোট রেফারকৃত ব্যক্তি:</span>
+        <strong>${referredCount.toLocaleString("bn-BD")} জন</strong>
+      </div>
+      <div class="referral-link-card">
+        <label for="referral-link">আপনার কাস্টমাইজ রেফার লিংক (ক্লিক করলেই কপি হবে)</label>
+        <input id="referral-link" type="text" value="${escapeHtml(referralLink)}" readonly />
+        <button type="button" class="primary-button" data-copy-referral>রেফার লিংক কপি করুন</button>
+      </div>
     </section>
   `;
 }
@@ -897,6 +924,21 @@ root.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
 
+  if (button.hasAttribute("data-copy-referral")) {
+    const referralInput = document.querySelector("#referral-link");
+    const copyText = async () => {
+      try {
+        await navigator.clipboard.writeText(referralInput.value);
+      } catch (_error) {
+        referralInput.select();
+        document.execCommand("copy");
+      }
+      notify("রেফার লিংক কপি হয়েছে।");
+    };
+    copyText();
+    return;
+  }
+
   if (button.hasAttribute("data-deposit-back")) {
     depositStep = 1;
     render();
@@ -930,7 +972,7 @@ root.addEventListener("click", (event) => {
     if (button.dataset.page === "wallet") currentPage = "wallet";
     if (button.dataset.page === "account") currentPage = "account";
     if (["profile", "user"].includes(button.dataset.page)) currentPage = "account";
-    if (["1x", "ck444", "refer"].includes(button.dataset.page)) currentPage = "overview";
+    if (["1x", "ck444"].includes(button.dataset.page)) currentPage = "overview";
     notice = null;
     render();
     return;

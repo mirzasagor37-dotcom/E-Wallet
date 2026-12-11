@@ -831,6 +831,83 @@ td {
   max-width: 680px;
 }
 
+.referral-page {
+  display: grid;
+  gap: 16px;
+}
+
+.referral-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.referral-heading span {
+  color: #246bfd;
+  font-size: 22px;
+}
+
+.referral-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.referral-text {
+  margin: 0;
+  border-radius: 12px;
+  padding: 14px;
+  background: #eef4ff;
+  color: #345487;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.referral-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #edf1f6;
+  border-radius: 12px;
+  padding: 14px;
+  background: #f8fafc;
+}
+
+.referral-count span {
+  color: #7a8499;
+  font-size: 13px;
+}
+
+.referral-count strong {
+  color: #263750;
+  font-size: 16px;
+}
+
+.referral-link-card {
+  display: grid;
+  gap: 10px;
+  border: 1px solid #edf1f6;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.referral-link-card label {
+  color: #64718a;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.referral-link-card input {
+  width: 100%;
+  height: 46px;
+  border: 1px solid #dfe5ef;
+  border-radius: 10px;
+  padding: 0 12px;
+  background: #f8fafc;
+  color: #263750;
+  font-size: 12px;
+}
+
 .gateway-page {
   display: grid;
   gap: 16px;
