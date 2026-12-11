@@ -831,6 +831,99 @@ td {
   max-width: 680px;
 }
 
+.gateway-page {
+  display: grid;
+  gap: 16px;
+}
+
+.gateway-page .page-title {
+  margin: 0;
+}
+
+.gateway-warning,
+.gateway-demo-note {
+  margin: 0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.gateway-warning {
+  background: #fff4d8;
+  color: #805c0c;
+}
+
+.gateway-demo-note {
+  background: #eef4ff;
+  color: #345487;
+  font-size: 12px;
+}
+
+.gateway-fieldset {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid #e6ebf3;
+  border-radius: 14px;
+  padding: 15px;
+}
+
+.gateway-fieldset legend {
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.gateway-current {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid #edf1f6;
+  padding-top: 16px;
+}
+
+.gateway-current h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+
+.gateway-current h3 span {
+  color: #7a8499;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.gateway-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #edf1f6;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #f8fafc;
+}
+
+.gateway-account div {
+  display: grid;
+  gap: 5px;
+}
+
+.gateway-account div span {
+  color: #64718a;
+  font-size: 13px;
+}
+
+.gateway-account small {
+  border-radius: 999px;
+  padding: 5px 8px;
+  background: #eaf1ff;
+  color: #2058c5;
+  font-size: 10px;
+  font-weight: 900;
+}
+
 .withdraw-page {
   display: grid;
   gap: 16px;

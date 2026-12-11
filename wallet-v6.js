@@ -10,6 +10,10 @@ const seedDatabase = () => ({
     { id: "demo-admin", name: "এডমিন", phone: "admin", pin: "1234", role: "admin", balance: 0 },
   ],
   transactions: [],
+  gatewaySettings: {
+    personal: { method: "NAGAD", number: "01865425788" },
+    agent: { method: "NAGAD", number: "" },
+  },
 });
 
 let db;
@@ -46,7 +50,13 @@ function initialize() {
     if (!db || db.version !== 1 || !Array.isArray(db.users) || !Array.isArray(db.transactions)) {
       throw new Error("ওয়ালেট ডেটার ফরম্যাট সঠিক নয়।");
     }
-    if (!stored) localStorage.setItem(DB_KEY, JSON.stringify(db));
+    if (!db.gatewaySettings) {
+      db.gatewaySettings = {
+        personal: { method: "NAGAD", number: "01865425788" },
+        agent: { method: "NAGAD", number: "" },
+      };
+    }
+    if (!stored || !JSON.parse(stored).gatewaySettings) localStorage.setItem(DB_KEY, JSON.stringify(db));
     currentUserId = localStorage.getItem(SESSION_KEY);
     if (!userById(currentUserId)) currentUserId = null;
   } catch (error) {
@@ -128,6 +138,7 @@ function navItems() {
   if (isAdmin()) {
     return [
       ["overview", "অ্যাডমিন ওভারভিউ"],
+      ["gateway", "Gateway নাম্বার"],
       ["requests", "পেন্ডিং অনুরোধ"],
       ["users", "ব্যবহারকারী"],
       ["history", "সব লেনদেন"],
@@ -282,6 +293,7 @@ function renderUserPage() {
   if (currentPage === "send") return renderTransferForm();
   if (currentPage === "deposit") return renderDepositPage();
   if (currentPage === "withdraw") return renderWithdrawPage();
+  if (currentPage === "gateway") return renderGatewayPage();
   if (currentPage === "vip") {
     return `
       <section class="vip-card">
@@ -503,6 +515,65 @@ function renderWithdrawPage() {
   `;
 }
 
+function renderGatewayPage() {
+  const methods = [
+    { value: "bKash", label: "বিকাশ (bKash)" },
+    { value: "NAGAD", label: "নগদ (Nagad)" },
+    { value: "Rocket", label: "রকেট (Rocket)" },
+  ];
+  const gatewaySettings = db.gatewaySettings;
+  const methodOptions = (selected) => methods.map((method) => `
+    <option value="${method.value}" ${selected === method.value ? "selected" : ""}>${method.label}</option>
+  `).join("");
+  const currentAccount = (title, account, role) => `
+    <div class="gateway-account">
+      <div>
+        <strong>${title} (${escapeHtml(account.method)})</strong>
+        <span>${account.number ? escapeHtml(account.number) : "সেট করা হয়নি"}</span>
+      </div>
+      <small>${role}</small>
+    </div>
+  `;
+  return `
+    <section class="panel gateway-page">
+      <button type="button" class="back-dashboard" data-page="overview">‹ ব্যাক</button>
+      <h2 class="page-title">💳 গেটওয়ে নাম্বার সেটিংস</h2>
+      <p class="gateway-warning">⚠️ নম্বর সেভ করার আগে ভালোভাবে যাচাই করুন। এখানে সর্বোচ্চ ২টি অ্যাকাউন্ট—১টি Personal ও ১টি Agent—সেট করা যাবে; যেকোনো একটি খালিও রাখা যাবে।</p>
+      <p class="gateway-demo-note">এটি ব্রাউজার-ভিত্তিক ডেমো সেটিংস। নম্বর সংরক্ষণ করলে বাস্তব পেমেন্ট চালু হয় না এবং সেটিংস শুধু এই ব্রাউজারেই থাকে।</p>
+      <form class="form-stack" data-action="gateway-settings">
+        <fieldset class="gateway-fieldset">
+          <legend>১. পার্সোনাল নাম্বার (Personal Account)</legend>
+          <div class="field">
+            <label for="gateway-personal-method">মেথড নির্বাচন করুন</label>
+            <select id="gateway-personal-method" name="personalMethod">${methodOptions(gatewaySettings.personal.method)}</select>
+          </div>
+          <div class="field">
+            <label for="gateway-personal-number">পার্সোনাল নাম্বার (ঐচ্ছিক)</label>
+            <input id="gateway-personal-number" name="personalNumber" type="tel" inputmode="numeric" maxlength="11" pattern="01[3-9][0-9]{8}" value="${escapeHtml(gatewaySettings.personal.number)}" placeholder="01XXXXXXXXX" />
+          </div>
+        </fieldset>
+        <fieldset class="gateway-fieldset">
+          <legend>২. এজেন্ট নাম্বার (Agent Account)</legend>
+          <div class="field">
+            <label for="gateway-agent-method">মেথড নির্বাচন করুন</label>
+            <select id="gateway-agent-method" name="agentMethod">${methodOptions(gatewaySettings.agent.method)}</select>
+          </div>
+          <div class="field">
+            <label for="gateway-agent-number">এজেন্ট নাম্বার (ঐচ্ছিক)</label>
+            <input id="gateway-agent-number" name="agentNumber" type="tel" inputmode="numeric" maxlength="11" pattern="01[3-9][0-9]{8}" value="${escapeHtml(gatewaySettings.agent.number)}" placeholder="01XXXXXXXXX" />
+          </div>
+        </fieldset>
+        <button type="submit" class="primary-button">গেটওয়ে নাম্বার সংরক্ষণ করুন</button>
+      </form>
+      <div class="gateway-current">
+        <h3>বর্তমান সংরক্ষিত গেটওয়ে নাম্বার <span>(সর্বোচ্চ ২টি, ১টিও সেট করা যাবে)</span></h3>
+        ${currentAccount("পার্সোনাল", gatewaySettings.personal, "PERSONAL")}
+        ${currentAccount("এজেন্ট", gatewaySettings.agent, "AGENT")}
+      </div>
+    </section>
+  `;
+}
+
 function availableBalance(userId) {
   const user = userById(userId);
   const reserved = db.transactions
@@ -515,6 +586,7 @@ function renderAdminPage() {
   const users = db.users.filter((user) => user.role === "user");
   const pending = db.transactions.filter((tx) => (tx.type === "deposit" || tx.type === "withdraw") && tx.status === "pending");
   const transactions = [...db.transactions].sort((a, b) => b.createdAt - a.createdAt);
+  if (currentPage === "gateway") return renderGatewayPage();
   if (currentPage === "requests") {
     return `<section class="panel"><div class="section-heading"><h2>পেন্ডিং অনুরোধ</h2><p>${pending.length.toLocaleString("bn-BD")}টি অপেক্ষমাণ</p></div>${renderRequestsTable(pending)}</section>`;
   }
@@ -595,6 +667,30 @@ function handleLogin(form) {
 function handleAction(form) {
   const action = form.dataset.action;
   const data = new FormData(form);
+  if (action === "gateway-settings") {
+    const personalMethod = String(data.get("personalMethod") || "");
+    const agentMethod = String(data.get("agentMethod") || "");
+    const personalNumber = String(data.get("personalNumber") || "").trim();
+    const agentNumber = String(data.get("agentNumber") || "").trim();
+    const methods = ["bKash", "NAGAD", "Rocket"];
+    if (!methods.includes(personalMethod) || !methods.includes(agentMethod)) {
+      notify("বৈধ পেমেন্ট মেথড নির্বাচন করুন।", true);
+      return;
+    }
+    if ((personalNumber && !/^01[3-9]\d{8}$/.test(personalNumber)) ||
+        (agentNumber && !/^01[3-9]\d{8}$/.test(agentNumber))) {
+      notify("প্রতিটি নম্বর ১১ সংখ্যার সঠিক বাংলাদেশি মোবাইল নম্বর হতে হবে।", true);
+      return;
+    }
+    const saved = commit((next) => {
+      next.gatewaySettings = {
+        personal: { method: personalMethod, number: personalNumber },
+        agent: { method: agentMethod, number: agentNumber },
+      };
+    });
+    if (saved) notify("গেটওয়ে নাম্বার সংরক্ষণ হয়েছে।");
+    return;
+  }
   if (action === "deposit-next") {
     const method = String(data.get("method") || "");
     const customAmount = String(data.get("customAmount") || "").trim();
@@ -821,7 +917,7 @@ root.addEventListener("click", (event) => {
       : "overview";
     if (button.dataset.page === "wallet") currentPage = "wallet";
     if (button.dataset.page === "account") currentPage = "account";
-    if (["profile", "gateway", "user", "1x", "ck444", "refer"].includes(button.dataset.page)) currentPage = "overview";
+    if (["profile", "user", "1x", "ck444", "refer"].includes(button.dataset.page)) currentPage = "overview";
     notice = null;
     render();
     return;
