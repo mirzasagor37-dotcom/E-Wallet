@@ -5,7 +5,7 @@ const root = document.querySelector("#root");
 const seedDatabase = () => ({
   version: 1,
   users: [
-    { id: "demo-user", name: "মাহমুদ হাসান", phone: "01700000001", pin: "1234", role: "user", balance: 2500 },
+    { id: "demo-user", name: "Ww", email: "mirzasagor907@gmail.com", phone: "01889657569", pin: "1234", role: "user", balance: 2500 },
     { id: "demo-user-2", name: "সাবিনা রহমান", phone: "01700000002", pin: "1234", role: "user", balance: 1200 },
     { id: "demo-admin", name: "এডমিন", phone: "admin", pin: "1234", role: "admin", balance: 0 },
   ],
@@ -241,12 +241,38 @@ function renderUserPage() {
   if (currentPage === "account") {
     return `
       <section class="panel">
-        <div class="section-heading"><h2>Account</h2><p>Wallet profile</p></div>
-        <div class="account-card">
-          <div class="brand-mark">W</div>
-          <div><strong>${escapeHtml(user.name)}</strong><p>${escapeHtml(user.phone)}</p></div>
+        <div class="account-profile-head">
+          <div class="account-avatar">W</div>
+          <div>
+            <h2>${escapeHtml(user.name)}</h2>
+            <p>${escapeHtml(user.email || "")}</p>
+            <div class="account-badges">
+              <span>ACTIVE</span>
+              <span>SILVER</span>
+              <span>KYC: NOT_SUBMITTED</span>
+            </div>
+          </div>
         </div>
-        <button type="button" class="danger-button" data-logout>লগআউট</button>
+        <form class="form-stack profile-form" data-action="profile">
+          <div class="field">
+            <label for="profile-name">Full Name</label>
+            <input id="profile-name" name="name" value="${escapeHtml(user.name)}" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="profile-email">Email Address</label>
+            <input id="profile-email" name="email" type="email" value="${escapeHtml(user.email || "")}" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="profile-phone">Phone Number</label>
+            <input id="profile-phone" name="phone" type="tel" value="${escapeHtml(user.phone)}" autocomplete="tel" required />
+          </div>
+          <div class="field">
+            <label for="profile-password">New Password (optional)</label>
+            <input id="profile-password" name="password" type="password" autocomplete="new-password" placeholder="Leave empty to keep current password" />
+          </div>
+          <button type="submit" class="primary-button">Update Profile</button>
+          <button type="button" class="danger-button" data-logout>Logout</button>
+        </form>
       </section>
     `;
   }
@@ -447,6 +473,29 @@ function handleLogin(form) {
 function handleAction(form) {
   const action = form.dataset.action;
   const data = new FormData(form);
+  if (action === "profile") {
+    const name = String(data.get("name") || "").trim().slice(0, 60);
+    const email = String(data.get("email") || "").trim().slice(0, 120);
+    const phone = String(data.get("phone") || "").trim().slice(0, 20);
+    const password = String(data.get("password") || "").trim();
+    if (!name || !email || !phone) {
+      notify("নাম, ইমেইল ও ফোন নম্বর পূরণ করুন।", true);
+      return;
+    }
+    if (db.users.some((account) => account.id !== currentUserId && (account.email === email || account.phone === phone))) {
+      notify("এই ইমেইল বা ফোন নম্বর অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।", true);
+      return;
+    }
+    const saved = commit((next) => {
+      const account = next.users.find((item) => item.id === currentUserId);
+      account.name = name;
+      account.email = email;
+      account.phone = phone;
+      if (password) account.pin = password;
+    });
+    if (saved) notify("প্রোফাইল সফলভাবে আপডেট হয়েছে।");
+    return;
+  }
   const amount = Number(data.get("amount"));
   if (!Number.isSafeInteger(amount) || amount < 1) {
     notify("১ বা তার বেশি পূর্ণসংখ্যার পরিমাণ লিখুন।", true);
