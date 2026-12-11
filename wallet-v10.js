@@ -346,7 +346,7 @@ function renderUserPage() {
         <button class="wallet-action" type="button" data-page="gateway"><span class="action-symbol">💳</span><strong>Gateway</strong></button>
         <button class="wallet-action" type="button" data-page="user"><span class="action-symbol">👤</span><strong>User</strong></button>
         <a class="wallet-action" href="https://1xlite-49931.com/en" target="_blank" rel="noopener noreferrer"><span class="action-symbol">1X</span><strong>1X</strong></a>
-        <button class="wallet-action" type="button" data-page="ck444"><span class="action-symbol">CK444</span><strong>CK444</strong></button>
+        <a class="wallet-action" href="https://www.ck44plus.com/m/register?r=qav1713" target="_blank" rel="noopener noreferrer"><span class="action-symbol">CK444</span><strong>CK444</strong></a>
         <button class="wallet-action" type="button" data-page="refer"><span class="action-symbol">🔗</span><strong>Refer</strong></button>
         <button class="wallet-action" type="button" data-page="history"><span class="action-symbol">📩 223</span><strong>Your Request</strong></button>
       </div>
