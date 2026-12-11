@@ -929,7 +929,8 @@ root.addEventListener("click", (event) => {
       : "overview";
     if (button.dataset.page === "wallet") currentPage = "wallet";
     if (button.dataset.page === "account") currentPage = "account";
-    if (["profile", "user", "1x", "ck444", "refer"].includes(button.dataset.page)) currentPage = "overview";
+    if (["profile", "user"].includes(button.dataset.page)) currentPage = "account";
+    if (["1x", "ck444", "refer"].includes(button.dataset.page)) currentPage = "overview";
     notice = null;
     render();
     return;
