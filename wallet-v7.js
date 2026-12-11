@@ -11,7 +11,8 @@ const seedDatabase = () => ({
   ],
   transactions: [],
   gatewaySettings: {
-    personal: { method: "NAGAD", number: "01865425788" },
+    version: 2,
+    personal: { method: "NAGAD", number: "" },
     agent: { method: "NAGAD", number: "" },
   },
 });
@@ -50,13 +51,23 @@ function initialize() {
     if (!db || db.version !== 1 || !Array.isArray(db.users) || !Array.isArray(db.transactions)) {
       throw new Error("ওয়ালেট ডেটার ফরম্যাট সঠিক নয়।");
     }
+    let gatewaySettingsChanged = false;
     if (!db.gatewaySettings) {
       db.gatewaySettings = {
-        personal: { method: "NAGAD", number: "01865425788" },
+        version: 2,
+        personal: { method: "NAGAD", number: "" },
         agent: { method: "NAGAD", number: "" },
       };
+      gatewaySettingsChanged = true;
+    } else if (db.gatewaySettings.version !== 2) {
+      db.gatewaySettings = {
+        version: 2,
+        personal: { method: db.gatewaySettings.personal?.method || "NAGAD", number: "" },
+        agent: db.gatewaySettings.agent || { method: "NAGAD", number: "" },
+      };
+      gatewaySettingsChanged = true;
     }
-    if (!stored || !JSON.parse(stored).gatewaySettings) localStorage.setItem(DB_KEY, JSON.stringify(db));
+    if (!stored || gatewaySettingsChanged) localStorage.setItem(DB_KEY, JSON.stringify(db));
     currentUserId = localStorage.getItem(SESSION_KEY);
     if (!userById(currentUserId)) currentUserId = null;
   } catch (error) {
@@ -684,6 +695,7 @@ function handleAction(form) {
     }
     const saved = commit((next) => {
       next.gatewaySettings = {
+        version: 2,
         personal: { method: personalMethod, number: personalNumber },
         agent: { method: agentMethod, number: agentNumber },
       };
