@@ -367,7 +367,7 @@ function renderTransferForm() {
 
 function renderDepositPage() {
   const methods = [
-    { name: "bKash", number: "01708923753", className: "bkash" },
+    { name: "bKash", number: "01352854058", className: "bkash" },
     { name: "NAGAD", number: "01708923753", className: "nagad" },
     { name: "Rocket", number: "01340612057", className: "rocket" },
   ];
@@ -417,22 +417,29 @@ function renderDepositPage() {
   return `
     <section class="deposit-page panel">
       <button type="button" class="back-dashboard" data-deposit-back>‹ ব্যাক</button>
-      <h2 class="page-title">পেমেন্ট সম্পন্ন করুন</h2>
+      <h2 class="page-title">জমা দিন (Deposit)</h2>
       <div class="payment-instructions">
-        <span>${selectedMethod.name} Send Money নম্বর</span>
+      <span>নির্বাচিত মেথড ও পরিমাণ</span>
+      <strong>${selectedMethod.name} — ${money(selectedAmount)}</strong>
+      <span>পেমেন্ট ধরন: Send Money</span>
+      <span>${selectedMethod.name} নম্বর</span>
         <strong>${selectedMethod.number}</strong>
-        <span>পরিমাণ</span>
-        <strong>${money(selectedAmount)}</strong>
       </div>
-      <p class="deposit-note">উপরের নম্বরে Send Money করে Transaction ID দিন। পেমেন্ট যাচাই না হওয়া পর্যন্ত ব্যালেন্সে যোগ হবে না।</p>
+      <p class="deposit-methods-note">পেমেন্ট মেথডসমূহ: বিকাশ (bKash), নগদ (NAGAD), রকেট (Rocket)</p>
+      <p class="deposit-note">নির্বাচিত নম্বরে Send Money করে Sender Number ও TrxID লিখুন। যাচাই না হওয়া পর্যন্ত ব্যালেন্সে যোগ হবে না।</p>
       <form class="form-stack" data-action="deposit">
         <input type="hidden" name="method" value="${selectedMethod.name}" />
         <input type="hidden" name="amount" value="${selectedAmount}" />
         <div class="field">
-          <label for="deposit-transaction">Transaction ID</label>
-          <input id="deposit-transaction" name="transaction" required maxlength="80" autocomplete="off" placeholder="Transaction ID লিখুন" />
+        <label for="deposit-sender">আপনার সেন্ডার নাম্বার</label>
+        <input id="deposit-sender" name="senderNumber" type="tel" inputmode="numeric" pattern="01[3-9][0-9]{8}" required maxlength="11" autocomplete="tel" placeholder="01XXXXXXXXX" />
         </div>
-        <button type="submit" class="primary-button deposit-next">অনুরোধ জমা দিন <span>→</span></button>
+      <div class="field">
+        <label for="deposit-transaction">ট্রানজেকশন আইডি (TrxID)</label>
+        <input id="deposit-transaction" name="transaction" required maxlength="80" autocomplete="off" placeholder="Enter TrxID" />
+      </div>
+      <button type="submit" class="primary-button deposit-next">ডিপোজিট কনফার্ম করুন <span>→</span></button>
+      <button type="button" class="ghost-button" data-deposit-back>← মেথড পরিবর্তন করুন</button>
       </form>
     </section>
   `;
@@ -498,7 +505,7 @@ function renderRequestsTable(requests) {
       return `<tr>
         <td>${escapeHtml(user?.name || "অজানা")}<br><small>${escapeHtml(user?.phone || "")}</small></td>
         <td>${transactionLabel(tx)}</td><td>${money(tx.amount)}</td>
-        <td>${escapeHtml(tx.note || "-")}</td><td>${formatDate(tx.createdAt)}</td>
+        <td>${escapeHtml([tx.method, tx.senderNumber, tx.note].filter(Boolean).join(" · ") || "-")}</td><td>${formatDate(tx.createdAt)}</td>
         <td><div class="request-actions">
           <button type="button" class="secondary-button" data-review="${escapeHtml(tx.id)}" data-decision="approved">অনুমোদন</button>
           <button type="button" class="danger-button" data-review="${escapeHtml(tx.id)}" data-decision="rejected">বাতিল</button>
@@ -599,9 +606,17 @@ function handleAction(form) {
   const userId = currentUserId;
   const user = userById(userId);
 
-  if (action === "deposit" && !String(data.get("transaction") || "").trim()) {
-    notify("Transaction ID লিখুন।", true);
-    return;
+  if (action === "deposit") {
+    const senderNumber = String(data.get("senderNumber") || "").trim();
+    const transaction = String(data.get("transaction") || "").trim();
+    if (!/^01[3-9]\d{8}$/.test(senderNumber)) {
+      notify("সঠিক ১১ সংখ্যার Sender Number লিখুন।", true);
+      return;
+    }
+    if (!transaction) {
+      notify("TrxID লিখুন।", true);
+      return;
+    }
   }
 
   if (action === "send") {
@@ -650,6 +665,7 @@ function handleAction(form) {
       amount,
       note,
       method: action === "deposit" ? String(data.get("method") || "") : undefined,
+      senderNumber: action === "deposit" ? String(data.get("senderNumber") || "").trim() : undefined,
       status: "pending",
       createdAt: Date.now(),
     });
