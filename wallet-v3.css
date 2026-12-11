@@ -831,6 +831,149 @@ td {
   max-width: 680px;
 }
 
+.deposit-page {
+  display: grid;
+  gap: 18px;
+}
+
+.deposit-page .page-title {
+  margin: -4px 0 0;
+}
+
+.deposit-section {
+  display: grid;
+  gap: 12px;
+}
+
+.deposit-section h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.deposit-method-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.deposit-method,
+.deposit-amount {
+  position: relative;
+  min-height: 74px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  border: 1px solid #e6ebf3;
+  border-radius: 13px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 850;
+}
+
+.deposit-method input,
+.deposit-amount input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.deposit-method span {
+  font-size: 14px;
+}
+
+.deposit-method small {
+  color: #78839a;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.deposit-method:has(input:checked),
+.deposit-amount:has(input:checked) {
+  border-color: #246bfd;
+  background: #f2f6ff;
+  box-shadow: 0 0 0 2px rgba(36, 107, 253, 0.1);
+}
+
+.deposit-method.bkash span {
+  color: #df0067;
+}
+
+.deposit-method.nagad span {
+  color: #f97316;
+}
+
+.deposit-method.rocket span {
+  color: #842477;
+}
+
+.deposit-amount-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.deposit-amount {
+  min-height: 48px;
+  padding: 8px;
+  font-size: 13px;
+}
+
+.deposit-custom-amount {
+  margin-top: 2px;
+}
+
+.deposit-limit {
+  margin: -3px 0 0;
+  color: #78839a;
+  font-size: 12px;
+  text-align: right;
+}
+
+.deposit-note {
+  margin: 0;
+  border-radius: 11px;
+  padding: 11px 12px;
+  background: #fff6df;
+  color: #745916;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.deposit-next {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.deposit-next span {
+  font-size: 20px;
+  line-height: 0.8;
+}
+
+.payment-instructions {
+  display: grid;
+  gap: 7px;
+  border: 1px solid #e5ebf5;
+  border-radius: 14px;
+  padding: 16px;
+  background: #f8faff;
+}
+
+.payment-instructions span {
+  color: #78839a;
+  font-size: 12px;
+}
+
+.payment-instructions strong {
+  margin-bottom: 5px;
+  font-size: 19px;
+  letter-spacing: 0.03em;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -993,6 +1136,14 @@ td {
 
   .form-grid .wide {
     grid-column: auto;
+  }
+
+  .deposit-method-grid {
+    gap: 7px;
+  }
+
+  .deposit-amount-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .demo-accounts .account-buttons {

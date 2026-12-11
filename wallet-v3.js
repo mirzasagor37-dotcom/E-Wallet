@@ -15,6 +15,9 @@ const seedDatabase = () => ({
 let db;
 let currentUserId = null;
 let currentPage = "overview";
+let depositStep = 1;
+let selectedDepositMethod = "bKash";
+let selectedDepositAmount = 1200;
 let notice = null;
 let noticeTimer;
 
@@ -214,7 +217,7 @@ function transactionRows(transactions, adminView = false) {
     const person = adminView ? `<td>${escapeHtml(user?.name || "অজানা")}<br><small>${escapeHtml(user?.phone || "")}</small></td>` : "";
     const note = tx.type === "send" || tx.type === "receive"
       ? `<td>${escapeHtml(tx.counterparty || "-")}</td>`
-      : `<td>${escapeHtml(tx.method || tx.note || "-")}</td>`;
+        : `<td>${escapeHtml([tx.method, tx.note].filter(Boolean).join(" · ") || "-")}</td>`;
     return `<tr>
       ${person}
       <td>${transactionLabel(tx)}</td>
@@ -277,7 +280,7 @@ function renderUserPage() {
     `;
   }
   if (currentPage === "send") return renderTransferForm();
-  if (currentPage === "deposit") return renderMoneyRequestForm("deposit");
+  if (currentPage === "deposit") return renderDepositPage();
   if (currentPage === "withdraw") return renderMoneyRequestForm("withdraw");
   if (currentPage === "vip") {
     return `
@@ -357,6 +360,79 @@ function renderTransferForm() {
           <div class="field"><label>পাঠানোর পর উপলব্ধ থাকবে</label><input value="${money(availableBalance(user.id))}" readonly /></div>
         </div>
         <div class="form-actions"><button class="primary-button" type="submit">পাঠান</button></div>
+      </form>
+    </section>
+  `;
+}
+
+function renderDepositPage() {
+  const methods = [
+    { name: "bKash", number: "01708923753", className: "bkash" },
+    { name: "NAGAD", number: "01708923753", className: "nagad" },
+    { name: "Rocket", number: "01340612057", className: "rocket" },
+  ];
+  const amounts = [1000, 1200, 3000, 5000, 10000];
+  if (depositStep === 1) {
+    return `
+      <section class="deposit-page panel">
+        <button type="button" class="back-dashboard" data-page="overview">‹ ব্যাক</button>
+        <h2 class="page-title">জমা দিন (Deposit)</h2>
+        <form class="form-stack" data-action="deposit-next">
+          <div class="deposit-section">
+            <h3>পেমেন্ট মেথড নির্বাচন করুন</h3>
+            <div class="deposit-method-grid">
+              ${methods.map((method, index) => `
+                <label class="deposit-method ${method.className}">
+                  <input type="radio" name="method" value="${method.name}" ${index === 0 ? "checked" : ""} />
+                  <span>${method.name === "bKash" ? "bKash" : method.name === "NAGAD" ? "নগদ" : "রকেট"}</span>
+                  <small>${method.name}</small>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+          <div class="deposit-section">
+            <h3>জমার পরিমাণ</h3>
+            <div class="deposit-amount-grid">
+              ${amounts.map((amount) => `
+                <label class="deposit-amount ${amount === 1200 ? "selected" : ""}">
+                  <input type="radio" name="amount" value="${amount}" ${amount === 1200 ? "checked" : ""} />
+                  <span>${amount.toLocaleString("en-US")}</span>
+                </label>
+              `).join("")}
+            </div>
+            <label class="field deposit-custom-amount">
+              <span>অন্য পরিমাণ লিখুন</span>
+              <input type="number" name="customAmount" min="1200" max="25000" step="1" placeholder="৳ ১,২০০ – ২৫,০০০" />
+            </label>
+            <p class="deposit-limit">৳ 1,200 - 25,000</p>
+          </div>
+          <p class="deposit-note">পেমেন্ট যাচাই হওয়ার পর জমার অনুরোধ অনুমোদিত হবে।</p>
+          <button type="submit" class="primary-button deposit-next">পরবর্তী <span>→</span></button>
+        </form>
+      </section>
+    `;
+  }
+  const selectedMethod = methods.find((method) => method.name === selectedDepositMethod) || methods[0];
+  const selectedAmount = selectedDepositAmount;
+  return `
+    <section class="deposit-page panel">
+      <button type="button" class="back-dashboard" data-deposit-back>‹ ব্যাক</button>
+      <h2 class="page-title">পেমেন্ট সম্পন্ন করুন</h2>
+      <div class="payment-instructions">
+        <span>${selectedMethod.name} Send Money নম্বর</span>
+        <strong>${selectedMethod.number}</strong>
+        <span>পরিমাণ</span>
+        <strong>${money(selectedAmount)}</strong>
+      </div>
+      <p class="deposit-note">উপরের নম্বরে Send Money করে Transaction ID দিন। পেমেন্ট যাচাই না হওয়া পর্যন্ত ব্যালেন্সে যোগ হবে না।</p>
+      <form class="form-stack" data-action="deposit">
+        <input type="hidden" name="method" value="${selectedMethod.name}" />
+        <input type="hidden" name="amount" value="${selectedAmount}" />
+        <div class="field">
+          <label for="deposit-transaction">Transaction ID</label>
+          <input id="deposit-transaction" name="transaction" required maxlength="80" autocomplete="off" placeholder="Transaction ID লিখুন" />
+        </div>
+        <button type="submit" class="primary-button deposit-next">অনুরোধ জমা দিন <span>→</span></button>
       </form>
     </section>
   `;
@@ -473,6 +549,25 @@ function handleLogin(form) {
 function handleAction(form) {
   const action = form.dataset.action;
   const data = new FormData(form);
+  if (action === "deposit-next") {
+    const method = String(data.get("method") || "");
+    const customAmount = String(data.get("customAmount") || "").trim();
+    const amount = customAmount ? Number(customAmount) : Number(data.get("amount"));
+    if (!["bKash", "NAGAD", "Rocket"].includes(method)) {
+      notify("পেমেন্ট মেথড নির্বাচন করুন।", true);
+      return;
+    }
+    if (!Number.isSafeInteger(amount) || amount < 1200 || amount > 25000) {
+      notify("জমার পরিমাণ ৳ 1,200 থেকে ৳ 25,000-এর মধ্যে দিন।", true);
+      return;
+    }
+    selectedDepositMethod = method;
+    selectedDepositAmount = amount;
+    depositStep = 2;
+    notice = null;
+    render();
+    return;
+  }
   if (action === "profile") {
     const name = String(data.get("name") || "").trim().slice(0, 60);
     const email = String(data.get("email") || "").trim().slice(0, 120);
@@ -503,6 +598,11 @@ function handleAction(form) {
   }
   const userId = currentUserId;
   const user = userById(userId);
+
+  if (action === "deposit" && !String(data.get("transaction") || "").trim()) {
+    notify("Transaction ID লিখুন।", true);
+    return;
+  }
 
   if (action === "send") {
     const recipientId = String(data.get("recipient") || "");
@@ -539,7 +639,9 @@ function handleAction(form) {
     return;
   }
 
-  const note = String(data.get("note") || "").trim().slice(0, 80);
+  const note = action === "deposit"
+    ? String(data.get("transaction") || "").trim().slice(0, 80)
+    : String(data.get("note") || "").trim().slice(0, 80);
   const saved = commit((next) => {
     next.transactions.push({
       id: createId(),
@@ -547,6 +649,7 @@ function handleAction(form) {
       type: action,
       amount,
       note,
+      method: action === "deposit" ? String(data.get("method") || "") : undefined,
       status: "pending",
       createdAt: Date.now(),
     });
@@ -601,6 +704,12 @@ root.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
 
+  if (button.hasAttribute("data-deposit-back")) {
+    depositStep = 1;
+    render();
+    return;
+  }
+
   if (button.dataset.demoLogin) {
     const account = userById(button.dataset.demoLogin);
     document.querySelector("#login-phone").value = account.phone;
@@ -617,6 +726,11 @@ root.addEventListener("click", (event) => {
     return;
   }
   if (button.dataset.page) {
+    if (button.dataset.page === "deposit" && currentPage !== "deposit") {
+      depositStep = 1;
+      selectedDepositMethod = "bKash";
+      selectedDepositAmount = 1200;
+    }
     currentPage = ["overview", "wallet", "vip", "account", "profile", "send", "deposit", "withdraw", "history", "gateway", "user", "1x", "ck444", "refer"].includes(button.dataset.page)
       ? button.dataset.page
       : "overview";
